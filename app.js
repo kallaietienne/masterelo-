@@ -1,4 +1,4 @@
-import {DEFAULT_BANDS,PRESETS,makeFilters,applyBand,chain,matchGain} from './dsp.js';
+import {DEFAULT_BANDS,PRESETS,makeFilters,applyBand,chain,matchGain,renderMaster,peakOf,safeGain,encodeWav} from './dsp.js';
 const $=s=>document.querySelector(s);
 let ctx,buf,filters,dry,wet,master,an,src,mg=1,tok=0,tmr,drag=false,seeking=false;
 let bands=(()=>{try{const v=JSON.parse(localStorage.getItem('bands'));return v&&v.length===6?v:structuredClone(DEFAULT_BANDS)}catch(e){return structuredClone(DEFAULT_BANDS)}})();
@@ -52,4 +52,13 @@ async function loadBlob(blob,name){try{toast('Betöltés…');init();if(playing)
 $('#file').onchange=e=>{const f=e.target.files[0];if(f)loadBlob(f,f.name)};
 (async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(location.search.includes('shared')){try{const c=await caches.open('shared'),r=await c.match('shared-file');if(r){await loadBlob(await r.blob(),decodeURIComponent(r.headers.get('x-name')||'dal'));await c.delete('shared-file')}}catch(e){}history.replaceState(null,'','./')}})();
+let bits=24,out=null;
+$('#b24').onclick=()=>{bits=24;$('#b24').className='btn on';$('#b16').className='btn'};$('#b16').onclick=()=>{bits=16;$('#b16').className='btn on';$('#b24').className='btn'};
+$('#ex').onclick=async()=>{if(!buf){toast('Előbb tölts be egy dalt.');return}if(playing)stop();toast('');$('#exr').style.display='none';$('#ex').disabled=true;$('#exs').textContent='Renderelés… (tartsd előtérben az appot)';
+ try{const r=await renderMaster(buf,bands),pk=peakOf(r),gn=safeGain(pk),db=x=>(20*Math.log10(x)).toFixed(1);
+  const nm=($('#fn').textContent||'dal').replace(/\.[^.]+$/,'')+'_master.wav';out=new File([encodeWav(r,bits,gn)],nm,{type:'audio/wav'});
+  $('#exs').textContent='Kész: '+nm+' ('+(out.size/1048576).toFixed(1)+' MB). Csúcs: '+db(pk*gn)+' dBFS'+(gn<1?' (a túl hangos csúcsot '+db(gn)+' dB-lel visszavettem)':'');$('#exr').style.display='flex'}
+ catch(e){$('#exs').textContent='';toast('Az exportálás nem sikerült.')}$('#ex').disabled=false};
+$('#sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[out]}))await navigator.share({files:[out],title:out.name});else toast('A megosztás itt nem elérhető, használd a Mentést.')}catch(e){}};
+$('#sv').onclick=()=>{const u=URL.createObjectURL(out),l=document.createElement('a');l.href=u;l.download=out.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
 init();ui();draw();addEventListener('resize',draw);

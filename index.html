@@ -38,5 +38,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
 <div class="row" style="margin-top:12px"><button class="btn" id="z">Sáv nullázása</button><button class="btn" id="p0">Mind nulla</button><button class="btn" id="p1">Suno-tisztító</button></div></div>
 <div class="card"><div class="row"><button class="btn" id="bA">A · Eredeti</button><button class="btn on" id="bB">B · Feldolgozott</button></div>
 <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="mt" checked style="width:22px;height:22px;accent-color:var(--ac)">Hangerő-kiegyenlítés <span class="small" id="mv"></span></label></div>
+<div class="card"><div class="row"><button class="btn on" id="b24">24 bit</button><button class="btn" id="b16">16 bit</button></div>
+<button class="btn on" id="ex" style="width:100%;margin-top:10px">Exportálás WAV-ba</button>
+<div class="small" id="exs" style="margin-top:8px"></div>
+<div class="row" id="exr" style="margin-top:8px;display:none"><button class="btn" id="sh">Megosztás</button><button class="btn" id="sv">Mentés</button></div></div>
 <div id="bar"><button class="btn on" id="play">▶</button><div class="mid"><input id="seek" type="range" min="0" max="1000" value="0"><div class="meta"><span id="tm">0:00 / 0:00</span><span id="pk">–∞ dBFS</span></div></div></div>
 <script type="module" src="app.js"></script></body></html>
