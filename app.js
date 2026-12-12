@@ -59,6 +59,9 @@ $('#ex').onclick=async()=>{if(!buf){toast('Előbb tölts be egy dalt.');return}i
   const nm=($('#fn').textContent||'dal').replace(/\.[^.]+$/,'')+'_master.wav';out=new File([encodeWav(r,bits,gn)],nm,{type:'audio/wav'});
   $('#exs').textContent='Kész: '+nm+' ('+(out.size/1048576).toFixed(1)+' MB). Csúcs: '+db(pk*gn)+' dBFS'+(gn<1?' (a túl hangos csúcsot '+db(gn)+' dB-lel visszavettem)':'');$('#exr').style.display='flex'}
  catch(e){$('#exs').textContent='';toast('Az exportálás nem sikerült.')}$('#ex').disabled=false};
-$('#sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[out]}))await navigator.share({files:[out],title:out.name});else toast('A megosztás itt nem elérhető, használd a Mentést.')}catch(e){}};
-$('#sv').onclick=()=>{const u=URL.createObjectURL(out),l=document.createElement('a');l.href=u;l.download=out.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+$('#sh').onclick=async()=>{const s=$('#exs');if(!out)return;try{
+ if(!navigator.share){s.textContent='Ez a böngésző nem tud megosztani, használd a Mentést.';return}
+ if(navigator.canShare&&!navigator.canShare({files:[out]})){s.textContent='A fájlmegosztás ezen az eszközön nem támogatott ('+out.type+'), használd a Mentést.';return}
+ await navigator.share({files:[out]})}catch(e){if(e.name!=='AbortError')s.textContent='Megosztási hiba: '+e.name+' – '+e.message}};
+$('#sv').onclick=()=>{if(!out)return;const u=URL.createObjectURL(out),l=document.createElement('a');l.href=u;l.download=out.name;document.body.append(l);l.click();l.remove();$('#exs').textContent='Mentés elindítva: nézd meg a Letöltések mappát ('+out.name+').';setTimeout(()=>URL.revokeObjectURL(u),6e4)};
 init();ui();draw();addEventListener('resize',draw);
